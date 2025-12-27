@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Jogo Clicker</title>
+
+<style>
+  body {
+    background-color: #1e1e1e;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding-top: 30px;
+  }
+
+  h1 { font-size: 32px; }
+
+  #score, #ppc {
+    font-size: 22px;
+    margin: 10px;
+  }
+
+  button {
+    padding: 18px 30px;
+    font-size: 18px;
+    border-radius: 12px;
+    border: none;
+    margin: 6px;
+    cursor: pointer;
+  }
+
+  #clickBtn {
+    background-color: #00e676;
+    color: black;
+  }
+
+  .shopBtn {
+    background-color: #2979ff;
+    color: white;
+  }
+
+  .skinBtn {
+    background-color: #444;
+    color: white;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>🎯 Jogo Clicker</h1>
+
+<div id="score">Pontos: 0</div>
+<div id="ppc">Pontos por clique: 1</div>
+
+<button id="clickBtn">CLICAR</button>
+
+<h2>🛒 Loja</h2>
+
+<button class="shopBtn" id="upgradeBtn">
+  Upgrade (+1 ponto) - Custo: 10
+</button><br>
+
+<button class="shopBtn" id="autoBtn">
+  Auto Clicker (Custo: 2000)
+</button><br>
+
+<button class="shopBtn" id="autoSpeedBtn">
+  Auto Clicker 0,5s (Custo: 10000)
+</button>
+
+<h2>🎨 Skins do Botão</h2>
+
+<button class="skinBtn" onclick="comprarSkin('verde')">
+  Skin Verde (100)
+</button>
+
+<button class="skinBtn" onclick="comprarSkin('vermelho')">
+  Skin Vermelha (300)
+</button>
+
+<button class="skinBtn" onclick="comprarSkin('ouro')">
+  Skin Ouro (1000)
+</button>
+
+<button class="skinBtn" onclick="comprarSkin('dragao')">
+  🐉 Skin Dragão (1.000.000)
+</button>
+
+<script>
+  let pontos = 0;
+  let pontosPorClique = 1;
+  let custoUpgrade = 10;
+
+  let autoAtivo = false;
+  let autoIntervalo = 1000;
+  let autoTimer = null;
+  let autoSpeedComprado = false;
+
+  let skinsCompradas = {
+    verde: true,
+    vermelho: false,
+    ouro: false,
+    dragao: false
+  };
+
+  const score = document.getElementById("score");
+  const ppc = document.getElementById("ppc");
+  const clickBtn = document.getElementById("clickBtn");
+  const upgradeBtn = document.getElementById("upgradeBtn");
+  const autoBtn = document.getElementById("autoBtn");
+  const autoSpeedBtn = document.getElementById("autoSpeedBtn");
+
+  function atualizarTela() {
+    score.innerHTML = "Pontos: " + pontos;
+    ppc.innerHTML = "Pontos por clique: " + pontosPorClique;
+
+    upgradeBtn.innerHTML =
+      "Upgrade (+1 ponto) - Custo: " + custoUpgrade;
+
+    if (autoAtivo) {
+      autoBtn.innerHTML = "Auto Clicker ATIVO";
+      autoBtn.disabled = true;
+    }
+
+    if (autoSpeedComprado) {
+      autoSpeedBtn.innerHTML = "Auto Clicker 0,5s ATIVO";
+      autoSpeedBtn.disabled = true;
+    }
+  }
+
+  clickBtn.onclick = function () {
+    pontos += pontosPorClique;
+    atualizarTela();
+  };
+
+  upgradeBtn.onclick = function () {
+    if (pontos >= custoUpgrade) {
+      pontos -= custoUpgrade;
+      pontosPorClique++;
+      custoUpgrade += 5;
+      atualizarTela();
+    } else {
+      alert("Pontos insuficientes!");
+    }
+  };
+
+  autoBtn.onclick = function () {
+    if (autoAtivo) return;
+
+    if (pontos >= 2000) {
+      pontos -= 2000;
+      autoAtivo = true;
+      iniciarAuto();
+      atualizarTela();
+    } else {
+      alert("Você precisa de 2000 pontos!");
+    }
+  };
+
+  autoSpeedBtn.onclick = function () {
+    if (!autoAtivo) {
+      alert("Compre o Auto Clicker primeiro!");
+      return;
+    }
+
+    if (autoSpeedComprado) return;
+
+    if (pontos >= 10000) {
+      pontos -= 10000;
+      autoSpeedComprado = true;
+      autoIntervalo = 500;
+      reiniciarAuto();
+      atualizarTela();
+    } else {
+      alert("Você precisa de 10.000 pontos!");
+    }
+  };
+
+  function iniciarAuto() {
+    autoTimer = setInterval(() => {
+      pontos += pontosPorClique;
+      atualizarTela();
+    }, autoIntervalo);
+  }
+
+  function reiniciarAuto() {
+    clearInterval(autoTimer);
+    iniciarAuto();
+  }
+
+  function comprarSkin(skin) {
+    if (skinsCompradas[skin]) {
+      aplicarSkin(skin);
+      return;
+    }
+
+    let custo = 0;
+    if (skin === "verde") custo = 100;
+    if (skin === "vermelho") custo = 300;
+    if (skin === "ouro") custo = 1000;
+    if (skin === "dragao") custo = 1000000;
+
+    if (pontos >= custo) {
+      pontos -= custo;
+      skinsCompradas[skin] = true;
+      aplicarSkin(skin);
+      atualizarTela();
+      alert("Skin comprada!");
+    } else {
+      alert("Pontos insuficientes!");
+    }
+  }
+
+  function aplicarSkin(skin) {
+    if (skin === "verde") {
+      clickBtn.style.backgroundColor = "#00e676";
+      clickBtn.style.color = "black";
+      clickBtn.innerHTML = "CLICAR";
+    }
+
+    if (skin === "vermelho") {
+      clickBtn.style.backgroundColor = "#ff1744";
+      clickBtn.style.color = "white";
+      clickBtn.innerHTML = "CLIQUE!";
+    }
+
+    if (skin === "ouro") {
+      clickBtn.style.backgroundColor = "#ffd600";
+      clickBtn.style.color = "black";
+      clickBtn.innerHTML = "💰 CLICAR 💰";
+    }
+
+    if (skin === "dragao") {
+      clickBtn.style.backgroundColor = "#b71c1c";
+      clickBtn.style.color = "#ffd600";
+      clickBtn.innerHTML = "🐉 DRAGON CLICK 🐉";
+    }
+  }
+
+  atualizarTela();
+</script>
+
+</body>
+</html>
